@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Losowanie świąteczne</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0d2a22">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d2a22;
+  --card:#fffaf0;
+  --cream:#f3e9d6;
+  --ink:#1d1a17;
+  --muted:#6b6259;
+  --red:#c8323a;
+  --red-d:#9e2229;
+  --gold:#e8b64c;
+  --line:rgba(255,255,255,.16);
+  --on-bg:#f6efe2;
+  --on-bg-muted:rgba(246,239,226,.72);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  min-height:100svh;
+  background-color:var(--bg);
+  background-image:radial-gradient(120% 70% at 50% 0%, #1d4f40 0%, var(--bg) 58%, #071a14 100%);
+  background-attachment:fixed;
+  color:var(--on-bg);
+  font-family:'DM Sans',system-ui,-apple-system,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:20}
+main{position:relative;z-index:1;max-width:460px;margin:0 auto;padding:44px 16px 48px}
+header{text-align:center;margin-bottom:28px}
+.badge{display:inline-flex;gap:6px;align-items:center;padding:6px 12px;border:1px solid var(--line);border-radius:999px;font-size:13px;color:var(--on-bg-muted);letter-spacing:.02em}
+h1{font-family:'Fraunces',Georgia,serif;font-weight:800;font-size:clamp(36px,10vw,48px);line-height:1.02;margin:16px 0 12px;letter-spacing:-.01em}
+h1 em{font-style:normal;color:var(--gold)}
+.lead{color:var(--on-bg-muted);font-size:16px;line-height:1.55;margin:0}
+.lead b{color:var(--gold)}
+
+.grid{display:grid;gap:10px}
+.person{
+  appearance:none;border:0;width:100%;display:flex;align-items:center;gap:14px;
+  padding:14px 16px;background:var(--card);color:var(--ink);border-radius:16px;
+  font:inherit;font-size:19px;font-weight:700;text-align:left;cursor:pointer;
+  box-shadow:0 1px 0 rgba(0,0,0,.25),0 10px 26px rgba(0,0,0,.22);
+  transition:transform .15s ease;
+}
+.person:hover{transform:translateY(-2px)}
+.person:active{transform:scale(.99)}
+.person:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.avatar{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:22px;background:var(--cream);flex:none}
+.meta{flex:1;min-width:0}
+.meta small{display:block;font-size:13px;font-weight:500;color:var(--muted);margin-top:2px}
+.chev{color:var(--red);font-size:22px;line-height:1}
+.person.done{background:rgba(255,250,240,.07);color:var(--on-bg);box-shadow:none;border:1px dashed var(--line)}
+.person.done small{color:var(--on-bg-muted)}
+.person.done .avatar{background:rgba(255,255,255,.08)}
+.person.done .chev{color:var(--gold)}
+footer{margin-top:28px;text-align:center;font-size:13px;color:var(--on-bg-muted);line-height:1.6}
+
+.overlay{position:fixed;inset:0;z-index:10;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(4,14,11,.74);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.overlay.open{display:flex}
+.sheet{
+  width:100%;max-width:420px;background:var(--card);color:var(--ink);border-radius:22px;
+  padding:30px 22px 20px;text-align:center;position:relative;overflow:hidden;
+  box-shadow:0 30px 80px rgba(0,0,0,.45);
+  animation:pop .28s cubic-bezier(.2,.9,.3,1.2);
+}
+.sheet::before{content:"";position:absolute;inset:0 0 auto 0;height:8px;background:repeating-linear-gradient(90deg,var(--red) 0 18px,#fff 18px 36px)}
+@keyframes pop{from{transform:scale(.94);opacity:0}to{transform:none;opacity:1}}
+.view{display:none}
+.view.on{display:block}
+.sheet .big-emoji{font-size:40px;line-height:1}
+.sheet h2{font-family:'Fraunces',Georgia,serif;font-size:28px;line-height:1.15;margin:10px 0 8px}
+.sheet p{color:var(--muted);margin:0 0 18px;line-height:1.5}
+.btn{appearance:none;border:0;width:100%;padding:15px 18px;border-radius:14px;font:inherit;font-weight:700;font-size:17px;cursor:pointer}
+.btn-primary{background:var(--red);color:#fff;box-shadow:0 5px 0 var(--red-d)}
+.btn-primary:active{transform:translateY(3px);box-shadow:0 2px 0 var(--red-d)}
+.btn-ghost{background:transparent;color:var(--muted);margin-top:6px}
+.btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+
+.slot{height:84px;overflow:hidden;border-radius:16px;background:var(--cream);position:relative;margin:14px 0 8px;box-shadow:inset 0 2px 8px rgba(0,0,0,.12)}
+.slot::before,.slot::after{content:"";position:absolute;left:0;right:0;height:24px;z-index:2;pointer-events:none}
+.slot::before{top:0;background:linear-gradient(var(--cream),rgba(243,233,214,0))}
+.slot::after{bottom:0;background:linear-gradient(rgba(243,233,214,0),var(--cream))}
+.strip{will-change:transform}
+.strip div{height:84px;display:grid;place-items:center;font-family:'Fraunces',Georgia,serif;font-weight:800;font-size:38px}
+.hint{font-size:14px;color:var(--muted);margin:10px 0 4px}
+
+.label{font-size:15px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-top:6px}
+.result-name{font-family:'Fraunces',Georgia,serif;font-weight:800;font-size:clamp(44px,14vw,58px);line-height:1;color:var(--red);margin:8px 0 12px}
+.for{font-size:17px;color:var(--ink);margin:0 0 14px}
+.chip{display:inline-flex;align-items:center;gap:8px;background:var(--cream);border-radius:999px;padding:9px 16px;font-weight:700;font-size:16px;margin-bottom:16px}
+.secret{font-size:14px;color:var(--muted);margin:0 0 18px;line-height:1.5}
+</style>
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<main>
+  <header>
+    <span class="badge">🎄 Wigilia 2026</span>
+    <h1>Kto komu <em>prezent?</em></h1>
+    <p class="lead">Wybierz, kim jesteś, i wylosuj osobę, której kupujesz prezent. Budżet: <b>do&nbsp;300&nbsp;zł</b>.</p>
+  </header>
+
+  <div class="grid" id="grid" role="list"></div>
+
+  <footer>Każdy losuje tylko raz — wynik jest stały i tajny 🤫<br>Nikt nie wylosuje samego siebie.</footer>
+</main>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="dlg-title">
+  <div class="sheet" id="sheet">
+    <section class="view" id="v-confirm">
+      <div class="big-emoji" id="c-emoji"></div>
+      <h2 id="dlg-title"></h2>
+      <p id="c-text"></p>
+      <button class="btn btn-primary" id="c-go"></button>
+      <button class="btn btn-ghost" id="c-back">Nie, wróć</button>
+    </section>
+
+    <section class="view" id="v-draw">
+      <h2>Losowanie…</h2>
+      <div class="slot"><div class="strip" id="strip"></div></div>
+      <p class="hint">🎲 Trzymaj kciuki</p>
+    </section>
+
+    <section class="view" id="v-result">
+      <div class="label" id="r-label"></div>
+      <div class="result-name" id="r-name"></div>
+      <p class="for" id="r-for"></p>
+      <div class="chip">🎁 Budżet: do 300 zł</div>
+      <p class="secret">🤫 To tajemnica — nikomu nie mów!<br>Zapamiętaj albo zrób screena.</p>
+      <button class="btn btn-primary" id="r-done">Gotowe</button>
+    </section>
+  </div>
+</div>
+
+<script>
+(function(){
+  var PEOPLE = [
+    {id:'tatus',   name:'Tatuś',   gen:'Tatusia', f:false, emoji:'🎅'},
+    {id:'mamusia', name:'Mamusia', gen:'Mamusi',  f:true,  emoji:'🤶'},
+    {id:'ania',    name:'Ania',    gen:'Ani',     f:true,  emoji:'⭐'},
+    {id:'zuzia',   name:'Zuzia',   gen:'Zuzi',    f:true,  emoji:'❄️'},
+    {id:'kacper',  name:'Kacper',  gen:'Kacpra',  f:false, emoji:'🎁'}
+  ];
+  var byId = {}; PEOPLE.forEach(function(p){ byId[p.id] = p; });
+
+  // Losowanie zostało wykonane raz i zapisane w zaszyfrowanej formie.
+  var D = {"tatus":"I+48g0CnYOnooDtvjnc=","mamusia":"V7L3HAf+DsPPosHunH8=","ania":"YR6t09QL/MerRii+vYQ=","zuzia":"2MiSBoHDf9IKDRk4rZ8=","kacper":"Nbsp+K3iKs/WdFz/tGU="};
+  var S = "xU8GRhCiDOR4";
+  function ks(seed, n){
+    var h = 2166136261 >>> 0;
+    for (var i = 0; i < seed.length; i++){ h ^= seed.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+    if (h === 0) h = 1;
+    var o = [];
+    for (var j = 0; j < n; j++){ h ^= h << 13; h >>>= 0; h ^= h >>> 17; h ^= h << 5; h >>>= 0; o.push(h & 255); }
+    return o;
+  }
+  function reveal(id){
+    var b = atob(D[id]), k = ks(S + id, b.length), s = '';
+    for (var i = 0; i < b.length; i++) s += String.fromCharCode(b.charCodeAt(i) ^ k[i]);
+    return byId[s.split('|')[0]];
+  }
+
+  var KEY = 'losowanie-swieta-2026';
+  function getDone(){ try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch(e){ return []; } }
+  function addDone(id){ try { var d = getDone(); if (d.indexOf(id) < 0){ d.push(id); localStorage.setItem(KEY, JSON.stringify(d)); } } catch(e){} }
+
+  var $ = function(id){ return document.getElementById(id); };
+  var grid = $('grid'), overlay = $('overlay');
+
+  function renderList(){
+    var done = getDone();
+    grid.innerHTML = '';
+    PEOPLE.forEach(function(p){
+      var isDone = done.indexOf(p.id) >= 0;
+      var b = document.createElement('button');
+      b.className = 'person' + (isDone ? ' done' : '');
+      b.setAttribute('role', 'listitem');
+      b.innerHTML =
+        '<span class="avatar">' + p.emoji + '</span>' +
+        '<span class="meta">' + p.name + '<small>' +
+          (isDone ? (p.f ? 'Już losowała' : 'Już losował') : 'To ja — losuję') +
+        '</small></span>' +
+        '<span class="chev">' + (isDone ? '✓' : '→') + '</span>';
+      b.addEventListener('click', function(){ openConfirm(p); });
+      grid.appendChild(b);
+    });
+  }
+
+  function show(view){
+    ['v-confirm','v-draw','v-result'].forEach(function(v){ $(v).classList.toggle('on', v === view); });
+    overlay.classList.add('open');
+    var sheet = $('sheet'); sheet.style.animation = 'none'; void sheet.offsetWidth; sheet.style.animation = '';
+  }
+  function close(){ overlay.classList.remove('open'); renderList(); }
+
+  var current = null;
+  function openConfirm(p){
+    current = p;
+    var done = getDone().indexOf(p.id) >= 0;
+    $('c-emoji').textContent = p.emoji;
+    if (done){
+      $('dlg-title').textContent = 'Cześć, ' + p.name + '!';
+      $('c-text').textContent = (p.f ? 'Już losowałaś' : 'Już losowałeś') + ' na tym urządzeniu. Wynik się nie zmienia — możesz go tylko podejrzeć jeszcze raz.';
+      $('c-go').textContent = 'Pokaż mój wynik';
+      $('c-go').onclick = function(){ showResult(p, false); };
+    } else {
+      $('dlg-title').textContent = 'Na pewno jesteś ' + p.name + '?';
+      $('c-text').textContent = 'Losujesz tylko raz — wynik zostaje na stałe. Upewnij się, że nikt nie zagląda Ci przez ramię 👀';
+      $('c-go').textContent = 'Tak, losuję! 🎲';
+      $('c-go').onclick = function(){ startDraw(p); };
+    }
+    show('v-confirm');
+    $('c-go').focus();
+  }
+
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function startDraw(p){
+    var target = reveal(p.id);
+    var others = PEOPLE.filter(function(x){ return x.id !== p.id; });
+    var seq = [], last = null, N = reduce ? 6 : 30;
+    for (var i = 0; i < N - 1; i++){
+      var pick;
+      do { pick = others[Math.floor(Math.random() * others.length)]; }
+      while (pick === last || (i === N - 2 && pick === target));
+      seq.push(pick); last = pick;
+    }
+    seq.push(target);
+
+    var strip = $('strip');
+    strip.style.transition = 'none';
+    strip.style.transform = 'translateY(0)';
+    strip.innerHTML = seq.map(function(x){ return '<div>' + x.name + '</div>'; }).join('');
+    show('v-draw');
+
+    var h = strip.firstChild.getBoundingClientRect().height || 84;
+    void strip.offsetWidth;
+    var dur = reduce ? 0.6 : 4.2;
+    strip.style.transition = 'transform ' + dur + 's cubic-bezier(.1,.65,.12,1)';
+    strip.style.transform = 'translateY(' + (-(N - 1) * h) + 'px)';
+
+    var finished = false;
+    function finish(){ if (finished) return; finished = true; setTimeout(function(){ showResult(p, true); }, 500); }
+    strip.addEventListener('transitionend', finish, {once:true});
+    setTimeout(finish, dur * 1000 + 300);
+  }
+
+  function showResult(p, fresh){
+    var t = reveal(p.id);
+    addDone(p.id);
+    $('r-label').textContent = p.f ? 'Wylosowałaś' : 'Wylosowałeś';
+    $('r-name').textContent = t.name;
+    $('r-for').innerHTML = 'Kupujesz prezent dla <b>' + t.gen + '</b>';
+    show('v-result');
+    $('r-done').focus();
+    if (fresh) burst();
+  }
+
+  $('c-back').addEventListener('click', close);
+  $('r-done').addEventListener('click', close);
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && overlay.classList.contains('open') && !$('v-draw').classList.contains('on')) close();
+  });
+
+  // ---------- śnieg + konfetti ----------
+  var cv = $('fx'), cx = cv.getContext('2d'), W, H;
+  function size(){
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
+    cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  size(); addEventListener('resize', size);
+
+  var flakes = [], conf = [];
+  for (var i = 0; i < (reduce ? 0 : 60); i++){
+    flakes.push({x:Math.random()*W, y:Math.random()*H, r:Math.random()*2.2+.6, s:Math.random()*.6+.25, d:Math.random()*6.28});
+  }
+  function burst(){
+    if (reduce) return;
+    var colors = ['#c8323a','#e8b64c','#ffffff','#2f8f5b','#f0d48a'];
+    for (var i = 0; i < 140; i++){
+      var a = -Math.PI/2 + (Math.random()-.5)*1.6, v = Math.random()*9+6;
+      conf.push({x:W/2, y:H*0.45, vx:Math.cos(a)*v, vy:Math.sin(a)*v, w:Math.random()*6+4, h:Math.random()*10+6,
+        rot:Math.random()*6.28, vr:(Math.random()-.5)*.3, c:colors[i % colors.length], life:110+Math.random()*50});
+    }
+  }
+  function tick(){
+    cx.clearRect(0, 0, W, H);
+    cx.fillStyle = '#fff';
+    for (var i = 0; i < flakes.length; i++){
+      var f = flakes[i];
+      f.y += f.s; f.d += .01; f.x += Math.sin(f.d) * .3;
+      if (f.y > H + 5){ f.y = -5; f.x = Math.random() * W; }
+      cx.globalAlpha = .35 + f.r / 5;
+      cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 6.283); cx.fill();
+    }
+    for (var j = conf.length - 1; j >= 0; j--){
+      var c = conf[j];
+      c.vy += .2; c.vx *= .99; c.x += c.vx; c.y += c.vy; c.rot += c.vr; c.life--;
+      cx.globalAlpha = Math.max(0, Math.min(1, c.life / 40));
+      cx.save(); cx.translate(c.x, c.y); cx.rotate(c.rot); cx.fillStyle = c.c; cx.fillRect(-c.w/2, -c.h/2, c.w, c.h); cx.restore();
+      if (c.life <= 0 || c.y > H + 30) conf.splice(j, 1);
+    }
+    cx.globalAlpha = 1;
+    requestAnimationFrame(tick);
+  }
+  tick();
+
+  renderList();
+})();
+</script>
+</body>
+</html>
