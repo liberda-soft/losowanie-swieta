@@ -189,9 +189,9 @@ footer{margin-top:28px;text-align:center;font-size:13px;color:var(--on-bg-muted)
       b.setAttribute('role', 'listitem');
       b.innerHTML =
         '<span class="avatar">' + p.emoji + '</span>' +
-        '<span class="meta">' + p.name + '<small>' +
-          (isDone ? (p.f ? 'Już losowała' : 'Już losował') : 'To ja — losuję') +
-        '</small></span>' +
+        '<span class="meta">' + p.name +
+          (isDone ? '<small>' + (p.f ? 'Już losowała' : 'Już losował') + '</small>' : '') +
+        '</span>' +
         '<span class="chev">' + (isDone ? '✓' : '→') + '</span>';
       b.addEventListener('click', function(){ openConfirm(p); });
       grid.appendChild(b);
